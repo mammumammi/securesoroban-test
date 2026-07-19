@@ -1,0 +1,21 @@
+name: SecureSoroban Security Test
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run SecureSoroban
+        uses: mammumammi/Secure-soroban-marketplace-Action@v1.0.2
+        with:
+          victim-secret:    ${{ secrets.VICTIM_SECRET }}
+          attacker-secret:  ${{ secrets.ATTACKER_SECRET }}
+          victim-address:   ${{ secrets.VICTIM_ADDRESS }}
+          attacker-address: ${{ secrets.ATTACKER_ADDRESS }}
+          token-id:         ${{ secrets.TOKEN_ID }}
