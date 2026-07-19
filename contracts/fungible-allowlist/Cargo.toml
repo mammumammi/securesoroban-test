@@ -1,0 +1,15 @@
+[package]
+name = "fungible-allowlist-example"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "26"
+stellar-access = "0.6"
+stellar-macros = "0.6"
+stellar-tokens = "0.6"
