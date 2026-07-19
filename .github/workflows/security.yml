@@ -11,11 +11,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Rust and build test contract
+        run: |
+          rustup target add wasm32v1-none
+          cargo install --locked stellar-cli || true
+
+      - name: Create test vulnerable contract
+        run: |
+          mkdir -p test-contract/src
+          cat > test-contract/Cargo.toml << 'EOF'
+          [package]
+          name = "test-contract"
+          version = "0.0.0"
+          edition = "2021"
+          [lib]
+          crate-type = ["cdylib"]
+          [dependencies]
+          soroban-sdk = "26"
+          EOF
+          cat > test-contract/src/lib.rs << 'EOF'
+          #![no_std]
+          use soroban_sdk::{contract, contractimpl, token, Address, Env};
+          #[contract]
+          pub struct TestContract;
+          #[contractimpl]
+          impl TestContract {
+              pub fn withdraw(env: Env, to: Address, token: Address, amount: i128) {
+                  let token_client = token::Client::new(&env, &token);
+                  token_client.transfer(&env.current_contract_address(), &to, &amount);
+              }
+          }
+          EOF
+          cd test-contract
+          cargo build --target wasm32v1-none --release
+
       - name: Run SecureSoroban
-        uses: mammumammi/Secure-soroban-marketplace-Action@v1.0.2
+        uses: mammumammi/Secure-soroban-marketplace-Action@v1.0.3
         with:
-          victim-secret:    ${{ secrets.VICTIM_SECRET }}
-          attacker-secret:  ${{ secrets.ATTACKER_SECRET }}
-          victim-address:   ${{ secrets.VICTIM_ADDRESS }}
-          attacker-address: ${{ secrets.ATTACKER_ADDRESS }}
-          token-id:         ${{ secrets.TOKEN_ID }}
+          victim-secret:       ${{ secrets.VICTIM_SECRET }}
+          attacker-secret:     ${{ secrets.ATTACKER_SECRET }}
+          victim-address:      ${{ secrets.VICTIM_ADDRESS }}
+          attacker-address:    ${{ secrets.ATTACKER_ADDRESS }}
+          token-id:            ${{ secrets.TOKEN_ID }}
+          contract-path:       './test-contract/target/wasm32v1-none/release/test_contract.wasm'
+          contract-source-path: './test-contract'
+          enable-ai-scan:      'true'
